@@ -1,0 +1,7 @@
+generator client {
+  provider = "prisma-client-js" // Make sure it is "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
