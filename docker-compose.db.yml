@@ -1,0 +1,15 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: fin-ledger-db-local
+    environment:
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: admin_secure_password
+      POSTGRES_DB: fin_ledger
+    ports:
+      - "5432:5432" # Maps container port 5432 to your laptop's port 5432
+    volumes:
+      - postgres_local_data:/var/lib/postgresql/data
+
+volumes:
+  postgres_local_data:

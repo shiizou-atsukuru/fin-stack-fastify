@@ -1,7 +1,70 @@
 generator client {
-  provider = "prisma-client-js" // Make sure it is "prisma-client-js"
+    provider = "prisma-client-js" 
 }
 
 datasource db {
-  provider = "postgresql"
+    provider = "postgresql"
+}
+
+// --- ENUMS ---
+// Enums act as a "Whitelist" at the database level. 
+// If you try to insert "SUPER_USER", the database itself will reject it.
+enum Role {
+    VIEWER
+        ANALYST
+        ADMIN
+}
+
+enum Status {
+    ACTIVE
+        INACTIVE
+}
+
+enum TransactionType {
+    INCOME
+        EXPENSE
+}
+
+// --- MODELS ---
+
+model User {
+    id        String   @id @default(uuid()) @db.Uuid
+        email     String   @unique
+        role      Role     @default(VIEWER)
+        status    Status   @default(ACTIVE)
+
+        // A One-to-Many relation: One user can have many records
+        records   Record[]
+
+        createdAt DateTime @default(now())
+        updatedAt DateTime @updatedAt
+
+        @@map("users") // Maps the class 'User' to the table 'users' (lowercase)
+}
+
+model Record {
+    id          String          @id @default(uuid()) @db.Uuid
+
+        // Decimal(12, 2) allows for up to 9,999,999,999.99
+        // NEVER use Float/Double for money due to precision errors!
+        amount      Decimal         @db.Decimal(12, 2)
+
+        type        TransactionType
+        category    String
+        date        DateTime        @default(now())
+        notes       String?         // The '?' makes this field Optional
+
+        // Relation Logic
+        userId      String          @db.Uuid
+        user        User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+        createdAt   DateTime        @default(now())
+        updatedAt   DateTime        @updatedAt
+
+        // Indexes make queries significantly faster.
+        // We index userId because we will constantly filter "records where userId = X"
+        @@index([userId])
+        // We index date because the dashboard will often query "records within last 30 days"
+        @@index([date])
+        @@map("records")
 }
